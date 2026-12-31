@@ -4,6 +4,38 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'main.dart';
 
+const gradient = LinearGradient(
+  colors: [Color(0xFF7658EB), Color(0xFF5034C6)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+Widget txt(String value, double size, [Color color = muted, bool bold = false]) =>
+    Text(value, style: TextStyle(
+      fontSize: size,
+      color: color,
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+    ));
+
+Widget box(Widget child, {Gradient? grad, VoidCallback? onTap}) {
+  final content = Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: grad == null ? Colors.white : null,
+      gradient: grad,
+      borderRadius: BorderRadius.circular(16),
+      border: grad == null ? Border.all(color: const Color(0xFFEDEAF5)) : null,
+      boxShadow: const [BoxShadow(
+        color: Color(0x0D4B3C85), blurRadius: 10, offset: Offset(0, 3),
+      )],
+    ),
+    child: child,
+  );
+  return onTap == null ? content : GestureDetector(onTap: onTap, child: content);
+}
+
+
 class Store {
   static late SharedPreferences p;
   static final changed = ValueNotifier<int>(0);
