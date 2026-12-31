@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'study.dart';
 
-void main() => runApp(const StudentStudyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Store.init();
+  runApp(const StudentStudyApp());
+}
 
 const purple = Color(0xFF6C4CE3);
 const deepPurple = Color(0xFF5032C7);
@@ -160,15 +165,36 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
   ));
 
-  Widget _progressCard() => _sectionCard(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [const Icon(Icons.auto_graph_rounded, color: purple, size: 20), const SizedBox(width: 8), const Expanded(child: Text('Study Progress', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w800))), const Text('68%', style: TextStyle(color: purple, fontSize: 17, fontWeight: FontWeight.w900))]),
-      const SizedBox(height: 11),
-      ClipRRect(borderRadius: BorderRadius.circular(20), child: const LinearProgressIndicator(value: .68, minHeight: 8, backgroundColor: Color(0xFFEDEAF7), valueColor: AlwaysStoppedAnimation(purple))),
-      const SizedBox(height: 9),
-      const Row(children: [Expanded(child: Text('You are doing great. Keep it up!', style: TextStyle(color: muted, fontSize: 10.5))), Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF9E45), size: 16), Text(' 5 day streak', style: TextStyle(color: muted, fontSize: 10))]),
-    ]),
+  Widget _progressCard() => ValueListenableBuilder<int>(
+    valueListenable: Store.changed,
+    builder: (context, _, __) {
+      final today = Store.total(DateTime.now());
+      final progress = (today / (Store.goal * 60)).clamp(0.0, 1.0);
+      return _sectionCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.auto_graph_rounded, color: purple, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('Study Progress', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w800))),
+            Text('${(progress * 100).floor()}%', style: const TextStyle(color: purple, fontSize: 17, fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 11),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: const Color(0xFFEDEAF7), valueColor: const AlwaysStoppedAnimation(purple)),
+          ),
+          const SizedBox(height: 9),
+          Row(children: [
+            Expanded(child: Text('আজ: ${spentText(today)} • Target: ${Store.goal} মিনিট', style: const TextStyle(color: muted, fontSize: 10.5))),
+            const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF9E45), size: 16),
+            Text(' ${Store.streak} day streak', style: const TextStyle(color: muted, fontSize: 10)),
+          ]),
+        ]),
+      );
+    },
   );
+
+  void _openStudy() => Navigator.push(context, MaterialPageRoute(builder: (_) => const Subjects()));
 
   Widget _shortcuts() {
     final items = [
@@ -182,11 +208,18 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(18, 3, 18, 13),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Quick Access', style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 14))),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: items.map((e) => Expanded(child: Column(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: e.$3.withOpacity(.12), borderRadius: BorderRadius.circular(15)), child: Icon(e.$1, color: e.$3, size: 23)),
-          const SizedBox(height: 6),
-          Text(e.$2, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 9, height: 1.2, fontWeight: FontWeight.w600)),
-        ]))).toList()),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: items.asMap().entries.map((entry) {
+          final e = entry.value;
+          final isStudy = entry.key == 0;
+          return Expanded(child: GestureDetector(
+            onTap: isStudy ? _openStudy : () => _toast('${e.$2.replaceAll('\n', ' ')} পরের ধাপে যোগ হবে'),
+            child: Column(children: [
+              Container(width: 48, height: 48, decoration: BoxDecoration(color: e.$3.withOpacity(.12), borderRadius: BorderRadius.circular(15)), child: Icon(e.$1, color: e.$3, size: 23)),
+              const SizedBox(height: 6),
+              Text(e.$2, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 9, height: 1.2, fontWeight: FontWeight.w600)),
+            ]),
+          ));
+        }).toList()),
       ]),
     );
   }
