@@ -21,8 +21,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate Android platform project
+        run: flutter create . --platforms=android --project-name student_study_app
+
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Check Dart source
+        run: flutter analyze
 
       - name: Build release APK
         run: flutter build apk --release
