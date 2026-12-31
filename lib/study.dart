@@ -10,11 +10,11 @@ class Store {
   static Future<void> init() async => p = await SharedPreferences.getInstance();
   static void ping() => changed.value++;
 
-  static String day(DateTime d) => '\${d.year}-\${d.month}-\${d.day}';
-  static int seconds(DateTime d, String s) => p.getInt('t|\${day(d)}|\$s') ?? 0;
+  static String day(DateTime d) => '${d.year}-${d.month}-${d.day}';
+  static int seconds(DateTime d, String s) => p.getInt('t|${day(d)}|$s') ?? 0;
   static int total(DateTime d) => p
       .getKeys()
-      .where((k) => k.startsWith('t|\${day(d)}|'))
+      .where((k) => k.startsWith('t|${day(d)}|'))
       .fold(0, (sum, k) => sum + (p.getInt(k) ?? 0));
   static int get goal => p.getInt('goal') ?? 240;
   static List<String> get custom => p.getStringList('custom') ?? [];
@@ -68,16 +68,16 @@ class Store {
     await p.remove('run');
     await p.remove('start');
     await p.remove('acc');
-    await p.setInt('t|\${day(now)}|\$s', seconds(now, s) + spent);
+    await p.setInt('t|${day(now)}|$s', seconds(now, s) + spent);
     ping();
   }
 }
 
 String clock(int s) =>
-    '\${(s ~/ 60).toString().padLeft(2, '0')}:\${(s % 60).toString().padLeft(2, '0')}';
+    '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 String spentText(int s) => s < 3600
-    ? '\${s ~/ 60} মিনিট'
-    : '\${s ~/ 3600} ঘণ্টা \${s % 3600 ~/ 60} মিনিট';
+    ? '${s ~/ 60} মিনিট'
+    : '${s ~/ 3600} ঘণ্টা ${s % 3600 ~/ 60} মিনিট';
 
 Future<String?> ask(BuildContext context, String title, {bool number = false}) {
   var value = '';
@@ -121,11 +121,11 @@ class Subjects extends StatelessWidget {
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 16),
-          txt('\$subject: timer বেছে নিন', 18, ink, true),
+          txt('$subject: timer বেছে নিন', 18, ink, true),
           for (final m in [25, 50, 90, 0])
             ListTile(
               leading: const Icon(Icons.timer, color: purple),
-              title: Text(m == 0 ? 'নিজের মতো সময়' : '\$m মিনিট পড়া'),
+              title: Text(m == 0 ? 'নিজের মতো সময়' : '$m মিনিট পড়া'),
               onTap: () async {
                 Navigator.pop(c);
                 var minutes = m;
@@ -177,7 +177,7 @@ class Subjects extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
               children: [
                 if (Store.running != null)
-                  box(txt('⏱️ \${Store.running} চলছে, দেখতে চাপুন', 16, Colors.white, true),
+                  box(txt('⏱️ ${Store.running} চলছে, দেখতে চাপুন', 16, Colors.white, true),
                       grad: gradient, onTap: () => openTimer(context)),
                 for (var i = 0; i < all.length; i++)
                   GestureDetector(
@@ -234,7 +234,7 @@ class _TimerPageState extends State<TimerPage> {
     await Store.finish();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('সেভ হয়েছে। এবার \$rest মিনিট বিরতি নিন।')));
+        content: Text('সেভ হয়েছে। এবার $rest মিনিট বিরতি নিন।')));
     Navigator.pop(context);
   }
 
