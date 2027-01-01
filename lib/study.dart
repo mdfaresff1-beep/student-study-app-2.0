@@ -86,8 +86,8 @@ class Store {
     final start = p.getInt('start') ?? 0;
     final live = start == 0
         ? 0
-        : max(0, DateTime.now().millisecondsSinceEpoch - start);
-    return min(accumulated + live, planned * 1000);
+        : max(0, DateTime.now().millisecondsSinceEpoch - start).toInt();
+    return min(accumulated + live, planned * 1000).toInt();
   }
 
   static int get elapsed => elapsedMilliseconds ~/ 1000;
@@ -111,12 +111,12 @@ class Store {
     final accumulated = p.getInt('accMs') ?? ((p.getInt('acc') ?? 0) * 1000);
     final remaining = max(0, planned * 1000 - accumulated);
     var cursor = start;
-    final end = min(DateTime.now().millisecondsSinceEpoch, start + remaining);
+    final end = min(DateTime.now().millisecondsSinceEpoch, start + remaining).toInt();
     while (cursor < end) {
       final instant = DateTime.fromMillisecondsSinceEpoch(cursor);
       final nextMidnight =
           DateTime(instant.year, instant.month, instant.day + 1).millisecondsSinceEpoch;
-      final segmentEnd = min(end, nextMidnight);
+      final segmentEnd = min(end, nextMidnight).toInt();
       final key = day(instant);
       buckets[key] = (buckets[key] ?? 0) + segmentEnd - cursor;
       cursor = segmentEnd;
