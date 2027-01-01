@@ -145,7 +145,7 @@ class Store {
     for (final entry in _buckets().entries) {
       final secondsToAdd = entry.value ~/ 1000;
       if (secondsToAdd <= 0) continue;
-      final key = 't|\${entry.key}|\$subjectKey';
+      final key = 't|${entry.key}|$subjectKey';
       await p.setInt(key, (p.getInt(key) ?? 0) + secondsToAdd);
     }
     for (final key in ['run', 'runKey', 'planned', 'start', 'acc', 'accMs', 'dayBuckets']) {
@@ -224,11 +224,11 @@ class Subjects extends StatelessWidget {
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 16),
-          txt('\${subject.name}: timer বেছে নিন', 18, ink, true),
+          txt('${subject.name}: timer বেছে নিন', 18, ink, true),
           for (final m in [25, 50, 90, 0])
             ListTile(
               leading: const Icon(Icons.timer, color: purple),
-              title: Text(m == 0 ? 'নিজের মতো সময়' : '\$m মিনিট পড়া'),
+              title: Text(m == 0 ? 'নিজের মতো সময়' : '$m মিনিট পড়া'),
               onTap: () async {
                 Navigator.pop(c);
                 var minutes = m;
@@ -289,7 +289,7 @@ class Subjects extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
             children: [
               if (Store.running != null)
-                box(txt('⏱️ \${Store.running} চলছে, দেখতে চাপুন', 16, Colors.white, true),
+                box(txt('⏱️ ${Store.running} চলছে, দেখতে চাপুন', 16, Colors.white, true),
                     grad: gradient, onTap: () => openTimer(context)),
               if (group == null)
                 for (final g in groups.keys)
