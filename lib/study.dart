@@ -123,7 +123,7 @@ class Store {
     }
     final totalMs = buckets.values.fold<int>(0, (sum, value) => sum + value);
     await p.setString('dayBuckets', jsonEncode(buckets));
-    await p.setInt('accMs', min(totalMs, planned * 1000));
+    await p.setInt('accMs', min(totalMs, planned * 1000).toInt());
     await p.setInt('start', 0);
     await p.remove('acc');
   }
