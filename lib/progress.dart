@@ -29,11 +29,21 @@ class _ProgressPageState extends State<ProgressPage> {
   int total(int n) => day(n).values.fold(0, (a, b) => a + b);
 
   String time(int seconds) {
-    final h = seconds ~/ 3600;
-    final m = seconds % 3600 ~/ 60;
-    if (h == 0) return '$m মিনিট';
+    final totalMinutes = seconds ~/ 60;
+    final h = totalMinutes ~/ 60;
+    final m = totalMinutes % 60;
+    if (h == 0) return '$totalMinutes মিনিট';
     if (m == 0) return '$h ঘণ্টা';
     return '$h ঘণ্টা $m মিনিট';
+  }
+
+  String compactTime(int seconds) {
+    final totalMinutes = seconds ~/ 60;
+    final h = totalMinutes ~/ 60;
+    final m = totalMinutes % 60;
+    if (h == 0) return '${totalMinutes}m';
+    if (m == 0) return '${h}h';
+    return '${h}h ${m}m';
   }
 
   int monthTotal(int back, {int? throughDay}) {
@@ -114,7 +124,7 @@ class _ProgressPageState extends State<ProgressPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text((values[i] / 3600).toStringAsFixed(1), style: const TextStyle(fontSize: 10)),
+                  Text(compactTime(values[i]), style: const TextStyle(fontSize: 10)),
                   Container(
                     height: 170 * values[i] / maxValue + 2,
                     margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -209,7 +219,7 @@ class _ProgressPageState extends State<ProgressPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text('${(days[i] / 60).round()}', style: const TextStyle(fontSize: 10)),
+                          Text(compactTime(days[i]), style: const TextStyle(fontSize: 10)),
                           Container(
                             height: 130 * days[i] / maxDay + 2,
                             margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -225,7 +235,6 @@ class _ProgressPageState extends State<ProgressPage> {
                 ],
               ),
             ),
-            const Text('বারের উপরের সংখ্যা মিনিটে দেখানো হয়েছে।'),
           ]),
           card([
             title('সাপ্তাহিক তুলনা'),
