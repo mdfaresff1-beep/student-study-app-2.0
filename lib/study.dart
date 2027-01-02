@@ -161,7 +161,7 @@ String spentText(int s) => s < 3600
     ? '${s ~/ 60} মিনিট'
     : '${s ~/ 3600} ঘণ্টা ${s % 3600 ~/ 60} মিনিট';
 
-Future<String?> ask(BuildContext context, String title, {bool number = false}) {
+Future<String?> ask(BuildContext context, String title, {bool number = false, bool decimal = false}) {
   var value = '';
   return showDialog<String>(
     context: context,
@@ -169,7 +169,7 @@ Future<String?> ask(BuildContext context, String title, {bool number = false}) {
       title: Text(title),
       content: TextField(
           autofocus: true,
-          keyboardType: number ? TextInputType.number : TextInputType.text,
+          keyboardType: decimal ? const TextInputType.numberWithOptions(decimal: true) : (number ? TextInputType.number : TextInputType.text),
           onChanged: (v) => value = v),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c), child: const Text('বাতিল')),
@@ -252,10 +252,16 @@ class Subjects extends StatelessWidget {
       appBar: AppBar(title: Text(group ?? 'Offline Study'), actions: [
         TextButton(
           onPressed: () async {
-            final v = await ask(context, 'দিনের target (মিনিট)', number: true);
-            final n = int.tryParse(v ?? '') ?? 0;
-            if (n < 1 || n > 1440) return;
-            await Store.p.setInt('goal', n);
+            final v = await ask(context, 'দিনের Target (ঘণ্টা)', decimal: true);
+            final hours = double.tryParse((v ?? '').trim());
+            if (hours == null || hours < 1 || hours > 24) {
+              if (!context.mounted || v == null) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('১ থেকে ২৪ ঘণ্টার মধ্যে Target দিন।')),
+              );
+              return;
+            }
+            await Store.p.setInt('goal', (hours * 60).round());
             Store.ping();
           },
           child: const Text('Target'),
