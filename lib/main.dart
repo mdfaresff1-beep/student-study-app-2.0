@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'study.dart';
+import 'progress.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -170,7 +171,12 @@ class _HomeScreenState extends State<HomeScreen> {
     builder: (context, _, __) {
       final today = Store.total(DateTime.now());
       final progress = (today / (Store.goal * 60)).clamp(0.0, 1.0);
-      return _sectionCard(
+      return GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ProgressPage()),
+        ),
+        child: _sectionCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(Icons.auto_graph_rounded, color: purple, size: 20),
@@ -185,11 +191,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 9),
           Row(children: [
-            Expanded(child: Text('আজ: ${spentText(today)} • Target: ${Store.goal} মিনিট', style: const TextStyle(color: muted, fontSize: 10.5))),
+            Expanded(child: Text('আজ: ${spentText(today)} • Target: ${(Store.goal / 60).toStringAsFixed(Store.goal % 60 == 0 ? 0 : 1)} ঘণ্টা', style: const TextStyle(color: muted, fontSize: 10.5))),
             const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF9E45), size: 16),
             Text(' ${Store.streak} day streak', style: const TextStyle(color: muted, fontSize: 10)),
           ]),
         ]),
+        ),
       );
     },
   );
