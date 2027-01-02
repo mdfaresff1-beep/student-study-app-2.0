@@ -148,7 +148,10 @@ class _ProgressPageState extends State<ProgressPage> {
 
     final subjects = <String, int>{};
     for (var i = 0; i < 7; i++) {
-      day(i).forEach((name, seconds) => subjects[name] = (subjects[name] ?? 0) + seconds);
+      day(i).forEach((name, seconds) {
+        final displayName = name.startsWith('custom:') ? name.split(':').last : name;
+        subjects[displayName] = (subjects[displayName] ?? 0) + seconds;
+      });
     }
     final sortedSubjects = subjects.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
